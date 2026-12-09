@@ -1,3 +1,4 @@
+import { AddToCart } from "@/components/cart";
 import { Button } from "@/components/ui/button";
 import { EditorialReveal, HeroReveal, SEO, SectionLabel } from "@/components/site";
 import aboutGalleryOne from "@/assets/about-gallery-1.jpg";
@@ -408,10 +409,11 @@ export function CoffeeDetailPage({ slug }: { slug: string }) {
               {coffee.origin} · {coffee.roast} · {coffee.weight}
             </p>
             <p className="max-w-[520px] font-serif text-3xl font-light italic leading-tight text-ink-primary md:text-4xl">{coffee.flavorProfile}</p>
+            <p className="text-sm uppercase tracking-[0.15em] text-ink-primary">
+              {getCoffeePrice(coffee.slug)} <span className="text-ink-muted">· Ships across Canada</span>
+            </p>
             <div className="flex flex-col gap-4 sm:flex-row">
-              <Button variant="editorialPrimary" size="editorial" type="button">
-                Select
-              </Button>
+              <AddToCart slug={coffee.slug} variant="primary" className="sm:max-w-[360px]" />
               <Button variant="editorialGhost" size="editorial" asChild>
                 <Link to="/collection">
                   <ArrowLeft className="h-4 w-4" /> Explore Flavors
@@ -767,9 +769,7 @@ function ProductCard({ coffee, index = 0 }: { coffee: Coffee; index?: number }) 
         <p className="text-[13px] leading-5 text-ink-body sm:text-sm sm:leading-6">{getCoffeeIntro(coffee)}</p>
         <p className="text-sm uppercase tracking-[0.14em] text-ink-primary">{getCoffeePrice(coffee.slug)}</p>
       </div>
-      <Button variant="editorialGhost" size="editorial" className="w-full" type="button">
-        Select
-      </Button>
+      <AddToCart slug={coffee.slug} compact />
     </div>
   );
 }

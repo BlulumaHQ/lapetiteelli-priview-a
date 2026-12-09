@@ -17,6 +17,7 @@ export default defineConfig(
         nitro: false,
         tanstackStart: {
           // Real prerendered HTML for every page (SEO). Unknown URLs get 404.html (see netlify.toml).
+          pages: [{ path: "/checkout/success" }, { path: "/shipping-returns" }, { path: "/privacy" }],
           prerender: {
             enabled: true,
             crawlLinks: true,

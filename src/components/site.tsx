@@ -4,7 +4,9 @@ import { Facebook, Instagram, Menu, MessageCircle, Music2, X } from "lucide-reac
 import * as React from "react";
 
 const logoImage = "/la-petite-elli-logo.svg";
+import { CartButton, CartDrawer } from "@/components/cart";
 import { Button } from "@/components/ui/button";
+import { CartProvider } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 
 export const siteMeta = {
@@ -173,12 +175,15 @@ function PageLoader() {
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background text-ink-body">
-      <PageLoader />
-      <SiteHeader />
-      <main>{children}</main>
-      <SiteFooter />
-    </div>
+    <CartProvider>
+      <div className="min-h-screen bg-background text-ink-body">
+        <PageLoader />
+        <SiteHeader />
+        <main>{children}</main>
+        <SiteFooter />
+        <CartDrawer />
+      </div>
+    </CartProvider>
   );
 }
 
@@ -226,6 +231,7 @@ function SiteHeader() {
             >
               Explore Flavors
             </Link>
+            <CartButton />
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -337,6 +343,8 @@ function SiteFooter() {
                 <FooterLink to="/journal">Journal</FooterLink>
                 <FooterLink to="/about">About</FooterLink>
                 <FooterLink to="mailto:hello@lapetiteelli.com">Contact</FooterLink>
+                <FooterLink to="/shipping-returns">Shipping &amp; Returns</FooterLink>
+                <FooterLink to="/privacy">Privacy</FooterLink>
               </div>
             </div>
             <div className="space-y-4">
@@ -355,24 +363,7 @@ function SiteFooter() {
             <p className="max-w-[360px] text-sm leading-7 text-ink-body">
               A short, infrequent note on new arrivals, seasonal stories, and the quiet things we are gathering.
             </p>
-            <form
-              onSubmit={(event) => event.preventDefault()}
-              className="flex w-full max-w-[400px] items-center border-b border-ink-primary/30 pb-2"
-            >
-              <input
-                type="email"
-                required
-                placeholder="your@email.com"
-                aria-label="Email address"
-                className="w-full bg-transparent py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="shrink-0 px-2 text-[11px] uppercase tracking-[0.2em] text-ink-primary hover:opacity-70"
-              >
-                Subscribe
-              </button>
-            </form>
+            <NewsletterForm />
           </div>
         </div>
 
@@ -388,6 +379,69 @@ function SiteFooter() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function NewsletterForm() {
+  const [status, setStatus] = React.useState<"idle" | "sending" | "done" | "error">("idle");
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setStatus("sending");
+    try {
+      const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+      const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+      setStatus(res.ok ? "done" : "error");
+      if (res.ok) form.reset();
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  if (status === "done") {
+    return <p className="max-w-[400px] font-serif text-xl font-light italic text-ink-primary">Thank you — you're on the list.</p>;
+  }
+
+  return (
+    <form
+      name="newsletter"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="company"
+      onSubmit={onSubmit}
+      className="w-full max-w-[400px]"
+    >
+      <input type="hidden" name="form-name" value="newsletter" />
+      <p className="hidden" aria-hidden="true">
+        <label>
+          Company <input name="company" tabIndex={-1} autoComplete="off" />
+        </label>
+      </p>
+      <div className="flex items-center border-b border-ink-primary/30 pb-2">
+        <input
+          type="email"
+          name="email"
+          required
+          placeholder="your@email.com"
+          aria-label="Email address"
+          autoComplete="email"
+          className="w-full bg-transparent py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={status === "sending"}
+          className="shrink-0 px-2 text-[11px] uppercase tracking-[0.2em] text-ink-primary hover:opacity-70 disabled:opacity-50"
+        >
+          {status === "sending" ? "Sending…" : "Subscribe"}
+        </button>
+      </div>
+      {status === "error" ? (
+        <p role="alert" className="mt-2 text-xs text-[#8a3b2e]">
+          Something went wrong. Please try again, or email hello@lapetiteelli.com.
+        </p>
+      ) : null}
+    </form>
   );
 }
 

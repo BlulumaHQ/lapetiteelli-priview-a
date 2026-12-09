@@ -3,5 +3,7 @@ Allow: /
 Disallow: /shop
 Disallow: /order
 Disallow: /wellness
+Disallow: /checkout/
+Disallow: /api/
 
 Sitemap: https://lapetiteelli.com/sitemap.xml

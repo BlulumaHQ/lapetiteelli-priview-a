@@ -1,6 +1,6 @@
 import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 
-import { SiteLayout, siteMeta } from "@/components/site";
+import { SiteLayout } from "@/components/site";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -27,17 +27,16 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: siteMeta.title },
-      { name: "description", content: siteMeta.description },
-      { property: "og:title", content: siteMeta.title },
-      { property: "og:description", content: siteMeta.description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: "/og-image.jpg" },
-      { name: "twitter:image", content: "/og-image.jpg" },
+      { name: "theme-color", content: "#fbf5ee" },
+      { name: "format-detection", content: "telephone=no" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "preload", as: "image", href: "/la-petite-elli-logo.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
@@ -47,7 +46,7 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-CA">
       <head>
         <HeadContent />
       </head>

@@ -3,14 +3,13 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Facebook, Instagram, Menu, MessageCircle, Music2, X } from "lucide-react";
 import * as React from "react";
 
-import logoAsset from "@/assets/la-petite-elli-logo.svg.asset.json";
-const logoImage = logoAsset.url;
+const logoImage = "/la-petite-elli-logo.svg";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const siteMeta = {
-  title: "la petite.elli — Calm editorial coffee collection",
-  description: "A calm editorial coffee brand website presenting eight small-batch flavors with quiet luxury and slow living aesthetics.",
+  title: "la petite.elli | Small-Batch Specialty Coffee Beans, Vancouver",
+  description: "la petite.elli is a Vancouver boutique coffee brand. Eight small-batch specialty coffee blends and single origins, from bright morning roasts to deep evening cups.",
   lineUrl: "https://line.me/",
   instagramUrl: "https://instagram.com/lapetiteelli",
   facebookUrl: "#",
@@ -25,27 +24,9 @@ const navItems = [
   { label: "Journal", to: "/journal" as const },
 ];
 
-export function SEO({
-  title = siteMeta.title,
-  description = siteMeta.description,
-}: {
-  title?: string;
-  description?: string;
-}) {
-  const canonical = typeof window !== "undefined" ? window.location.href : undefined;
-  return (
-    <>
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:type" content="website" />
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-      {canonical ? <link rel="canonical" href={canonical} /> : null}
-    </>
-  );
+export function SEO(_props: { title?: string; description?: string }) {
+  // Page <head> tags are set per route via src/lib/seo.ts (route head()).
+  return null;
 }
 
 export function Logo({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
@@ -60,8 +41,8 @@ export function Logo({ size = "md", className }: { size?: "sm" | "md" | "lg"; cl
       src={logoImage}
       alt="La Petite Elli Boutique wordmark"
       className={cn("h-auto object-contain", sizeClasses[size], className)}
-      width={640}
-      height={640}
+      width={600}
+      height={251}
       loading="eager"
     />
   );
@@ -330,7 +311,7 @@ function SiteFooter() {
     { label: "Facebook", href: siteMeta.facebookUrl, icon: Facebook },
     { label: "TikTok", href: siteMeta.tiktokUrl, icon: Music2 },
     { label: "LINE", href: siteMeta.lineUrl, icon: MessageCircle },
-  ] as const;
+  ].filter(({ href }) => href && href !== "#" && href !== "https://line.me/");
 
   return (
     <footer className="bg-cream-soft text-ink-body">

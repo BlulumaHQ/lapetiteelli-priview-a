@@ -16,13 +16,11 @@ export default defineConfig(
     ? {
         nitro: false,
         tanstackStart: {
-          spa: {
+          // Real prerendered HTML for every page (SEO). Unknown URLs get 404.html (see netlify.toml).
+          prerender: {
             enabled: true,
-            prerender: {
-              enabled: true,
-              crawlLinks: true,
-              outputPath: "/index.html",
-            },
+            crawlLinks: true,
+            autoSubfolderIndex: true,
           },
         },
       }

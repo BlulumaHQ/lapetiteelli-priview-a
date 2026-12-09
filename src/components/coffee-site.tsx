@@ -56,7 +56,7 @@ const coffeePrices: Record<string, string> = {
   "mandheling-noir": "$28.99 CAD",
 };
 
-const coffeeLabelImages: Record<string, string> = {
+export const coffeeLabelImages: Record<string, string> = {
   breakfast: bagBreakfast,
   sunrise: bagSunrise,
   "golden-hour": bagGoldenHour,

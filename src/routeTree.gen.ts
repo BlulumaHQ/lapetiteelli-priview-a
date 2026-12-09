@@ -13,9 +13,9 @@ import { Route as WellnessRouteImport } from './routes/wellness'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as OrderRouteImport } from './routes/order'
 import { Route as JournalRouteImport } from './routes/journal'
-import { Route as CollectionRouteImport } from './routes/collection'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CollectionIndexRouteImport } from './routes/collection.index'
 import { Route as CollectionSlugRouteImport } from './routes/collection.$slug'
 
 const WellnessRoute = WellnessRouteImport.update({
@@ -38,11 +38,6 @@ const JournalRoute = JournalRouteImport.update({
   path: '/journal',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CollectionRoute = CollectionRouteImport.update({
-  id: '/collection',
-  path: '/collection',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -53,84 +48,90 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CollectionIndexRoute = CollectionIndexRouteImport.update({
+  id: '/collection/',
+  path: '/collection/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CollectionSlugRoute = CollectionSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => CollectionRoute,
+  id: '/collection/$slug',
+  path: '/collection/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/collection': typeof CollectionRouteWithChildren
   '/journal': typeof JournalRoute
   '/order': typeof OrderRoute
   '/shop': typeof ShopRoute
   '/wellness': typeof WellnessRoute
   '/collection/$slug': typeof CollectionSlugRoute
+  '/collection/': typeof CollectionIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/collection': typeof CollectionRouteWithChildren
   '/journal': typeof JournalRoute
   '/order': typeof OrderRoute
   '/shop': typeof ShopRoute
   '/wellness': typeof WellnessRoute
   '/collection/$slug': typeof CollectionSlugRoute
+  '/collection': typeof CollectionIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/collection': typeof CollectionRouteWithChildren
   '/journal': typeof JournalRoute
   '/order': typeof OrderRoute
   '/shop': typeof ShopRoute
   '/wellness': typeof WellnessRoute
   '/collection/$slug': typeof CollectionSlugRoute
+  '/collection/': typeof CollectionIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
-    | '/collection'
     | '/journal'
     | '/order'
     | '/shop'
     | '/wellness'
     | '/collection/$slug'
+    | '/collection/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/collection'
     | '/journal'
     | '/order'
     | '/shop'
     | '/wellness'
     | '/collection/$slug'
+    | '/collection'
   id:
     | '__root__'
     | '/'
     | '/about'
-    | '/collection'
     | '/journal'
     | '/order'
     | '/shop'
     | '/wellness'
     | '/collection/$slug'
+    | '/collection/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  CollectionRoute: typeof CollectionRouteWithChildren
   JournalRoute: typeof JournalRoute
   OrderRoute: typeof OrderRoute
   ShopRoute: typeof ShopRoute
   WellnessRoute: typeof WellnessRoute
+  CollectionSlugRoute: typeof CollectionSlugRoute
+  CollectionIndexRoute: typeof CollectionIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -163,13 +164,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JournalRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/collection': {
-      id: '/collection'
-      path: '/collection'
-      fullPath: '/collection'
-      preLoaderRoute: typeof CollectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -184,36 +178,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/collection/': {
+      id: '/collection/'
+      path: '/collection'
+      fullPath: '/collection/'
+      preLoaderRoute: typeof CollectionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/collection/$slug': {
       id: '/collection/$slug'
-      path: '/$slug'
+      path: '/collection/$slug'
       fullPath: '/collection/$slug'
       preLoaderRoute: typeof CollectionSlugRouteImport
-      parentRoute: typeof CollectionRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface CollectionRouteChildren {
-  CollectionSlugRoute: typeof CollectionSlugRoute
-}
-
-const CollectionRouteChildren: CollectionRouteChildren = {
-  CollectionSlugRoute: CollectionSlugRoute,
-}
-
-const CollectionRouteWithChildren = CollectionRoute._addFileChildren(
-  CollectionRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  CollectionRoute: CollectionRouteWithChildren,
   JournalRoute: JournalRoute,
   OrderRoute: OrderRoute,
   ShopRoute: ShopRoute,
   WellnessRoute: WellnessRoute,
+  CollectionSlugRoute: CollectionSlugRoute,
+  CollectionIndexRoute: CollectionIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

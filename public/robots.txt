@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /shop
+Disallow: /order
+Disallow: /wellness
+
+Sitemap: https://lapetiteelli.com/sitemap.xml

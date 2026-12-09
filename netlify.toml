@@ -1,9 +1,37 @@
 [build]
-  command = "STATIC=1 npm run build"
+  command = "STATIC=1 npm run build && cp dist/client/index.html dist/client/404.html"
   publish = "dist/client"
 
-# SPA fallback so client-side routes resolve on hard refresh / deep links.
+[build.environment]
+  NPM_FLAGS = "--legacy-peer-deps"
+
+# Old / duplicate paths -> canonical pages (SEO)
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  from = "/shop"
+  to = "/collection/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/order"
+  to = "/collection/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/wellness"
+  to = "/"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"

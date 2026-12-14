@@ -1,9 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { EditorialReveal, HeroReveal, SEO, SectionLabel } from "@/components/site";
+import { EditorialReveal, SEO, SectionLabel } from "@/components/site";
 import aboutGalleryOne from "@/assets/about-gallery-1.jpg";
 import aboutGalleryTwo from "@/assets/about-gallery-2.jpg";
-import heroBags01 from "@/assets/hero-bags-01.webp";
-import heroBags02 from "@/assets/hero-bags-02.webp";
+import { HomeHero } from "@/components/home-hero";
 import dailyStrip from "@/assets/daily-strip.jpg";
 import eveningStrip from "@/assets/evening-strip.jpg";
 import lifestyleSteamWindow from "@/assets/lifestyle-steam-window.webp";
@@ -30,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 
 type Coffee = (typeof coffees)[number];
 
@@ -127,29 +126,6 @@ function getCoffeeIntro(coffee: Coffee) {
   return intros[coffee.slug] ?? coffee.flavorProfile;
 }
 
-function HeroSlideshow({ slides }: { slides: string[] }) {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setIndex((i) => (i + 1) % slides.length), 5000);
-    return () => clearInterval(id);
-  }, [slides.length]);
-  return (
-    <div className="absolute inset-0">
-      {slides.map((src, i) => (
-        <img
-          key={src}
-          src={src}
-          alt="La petite.elli coffee collection"
-          className={cn(
-            "absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[2000ms] ease-in-out",
-            i === index ? "opacity-100" : "opacity-0",
-          )}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function HomePage() {
   const featuredProducts = coffees.slice(0, 8);
 
@@ -160,33 +136,7 @@ export function HomePage() {
         description="A quiet ritual of coffee, art, and everyday living. Explore eight small-batch coffee flavors crafted for everyday rituals."
       />
 
-      <section className="relative flex min-h-screen items-center overflow-hidden bg-background">
-        <HeroSlideshow slides={[heroBags01, heroBags02]} />
-        <div className="cinematic-overlay absolute inset-0" />
-
-        <div className="container-editorial relative z-10 w-full pb-20 pt-24 md:pb-24 md:pt-28">
-          <HeroReveal className="grid gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.55fr)] lg:items-start">
-            <div className="max-w-[760px] space-y-6 text-primary-foreground">
-              <h1 className="font-serif text-6xl font-light leading-[0.95] tracking-[0.01em] md:text-[7rem] lg:text-[8rem]">
-                la petite.elli
-              </h1>
-              <p className="max-w-[520px] font-serif text-2xl font-light italic leading-[1.35] text-primary-foreground/88 md:text-3xl">
-                A quiet ritual of coffee, art, and everyday living.
-              </p>
-              <p className="max-w-[520px] text-sm uppercase tracking-[0.16em] text-primary-foreground/76">
-                8 small-batch coffee flavors, crafted for everyday rituals.
-              </p>
-              <div className="pt-3">
-                <Button variant="editorialPrimary" size="editorial" asChild>
-                  <Link to="/collection">
-                    Explore Flavors <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </HeroReveal>
-        </div>
-      </section>
+      <HomeHero />
 
       <section className="section-space bg-background">
         <div className="container-editorial space-y-12">

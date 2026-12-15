@@ -15,9 +15,9 @@ import lifestyleBeansJar from "@/assets/lifestyle-beans-jar.webp";
 import lifestyleCupMagazine from "@/assets/lifestyle-cup-magazine.webp";
 import editorialTable from "@/assets/editorial-table.webp";
 
-// header is h-20 (80px) and sits above the hero
+// header is sticky h-20 (80px) above the hero. Targets: phone max(440, min(560, 100svh-header-120)), tablet min(70svh,640), laptop/desktop max(460, min(80svh, 750, 100svh-header-64))
 const HERO_H =
-  "h-[max(460px,min(560px,calc(100svh-200px)))] md:h-[min(70svh,640px)] lg:h-[max(480px,min(80svh,750px,calc(100svh-190px)))]";
+  "h-[max(440px,min(560px,calc(100svh-200px)))] md:h-[min(70svh,640px)] lg:h-[max(460px,min(80svh,750px,calc(100svh-144px)))]";
 
 const CREAM = "#F7F1E7";
 const GOLD = "#D9B98A";

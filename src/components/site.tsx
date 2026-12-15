@@ -235,7 +235,7 @@ function SiteHeader() {
           <div className="h-10 w-10 lg:hidden" aria-hidden="true" />
 
           <Link to="/" className="justify-self-center text-center">
-            <Logo size="md" className="w-[220px] md:w-[280px]" />
+            <Logo size="md" className="h-14 w-[220px] md:h-16 md:w-[280px]" />
           </Link>
 
           <div className="flex items-center justify-end gap-2 lg:gap-3">

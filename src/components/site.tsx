@@ -3,8 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Facebook, Instagram, Menu, MessageCircle, Music2, X } from "lucide-react";
 import * as React from "react";
 
-import logoAsset from "@/assets/la-petite-elli-logo.svg.asset.json";
-const logoImage = logoAsset.url;
+import logoImage from "@/assets/la-petite-elli-logo.webp";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -60,8 +59,8 @@ export function Logo({ size = "md", className }: { size?: "sm" | "md" | "lg"; cl
       src={logoImage}
       alt="La Petite Elli Boutique wordmark"
       className={cn("h-auto object-contain", sizeClasses[size], className)}
-      width={640}
-      height={640}
+      width={1092}
+      height={353}
       loading="eager"
     />
   );

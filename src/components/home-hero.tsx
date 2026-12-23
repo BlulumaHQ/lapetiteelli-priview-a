@@ -1,6 +1,5 @@
-// Hero 工廠 — H07 Collage Stack for la petite.elli
-import { useEffect, useRef, type ReactNode } from "react";
-import gsap from "gsap";
+// Hero 工廠 — "From sunrise to midnight": five tall photos, one per blend, widen as the day (or the cursor) moves across.
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
@@ -10,10 +9,10 @@ import heroPourOver from "@/assets/hero-pour-over.jpg";
 import dailyStrip from "@/assets/daily-strip.jpg";
 import heroBags02 from "@/assets/hero-bags-02.webp";
 import lifestyleSteamWindow from "@/assets/lifestyle-steam-window.webp";
-import lifestyleCakeCup from "@/assets/lifestyle-cake-cup.webp";
-import lifestyleBeansJar from "@/assets/lifestyle-beans-jar.webp";
+import morningStrip from "@/assets/morning-strip.jpg";
+import eveningStrip from "@/assets/evening-strip.jpg";
+import editorialMachine from "@/assets/editorial-machine.webp";
 import lifestyleCupMagazine from "@/assets/lifestyle-cup-magazine.webp";
-import editorialTable from "@/assets/editorial-table.webp";
 
 // header is sticky h-20 (80px) above the hero. Targets: phone max(440, min(560, 100svh-header-120)), tablet min(70svh,640), laptop/desktop max(460, min(80svh, 750, 100svh-header-64))
 const HERO_H =
@@ -69,82 +68,66 @@ function Copy({
   );
 }
 
-/* ---------- H07 collage: fanned photos that tilt in 3D with the cursor (desktop only) ---------- */
-const CARDS = [
-  { src: lifestyleCupMagazine, alt: "", cls: "left-[2%] top-[14%] w-[34%]", rot: -9, z: 1 },
-  { src: lifestyleBeansJar, alt: "", cls: "right-[0%] top-[6%] w-[32%]", rot: 8, z: 2 },
-  { src: editorialTable, alt: "", cls: "left-[24%] top-[2%] w-[38%]", rot: -2, z: 3 },
-  { src: lifestyleCakeCup, alt: "", cls: "left-[10%] bottom-[0%] w-[30%]", rot: 5, z: 4 },
-  { src: lifestyleSteamWindow, alt: "", cls: "right-[8%] bottom-[2%] w-[33%]", rot: -6, z: 5 },
+/* ---------- slide 1: a day in five cups. Photos run from first light to lamp light, each named after its blend ---------- */
+const DAY = [
+  { name: "Sunrise", slug: "sunrise", src: morningStrip, pos: "42% 50%", tint: "#d9a441" },
+  { name: "Breakfast", slug: "breakfast", src: editorialMachine, pos: "50% 80%", tint: "#7f9360" },
+  { name: "Daily Ritual", slug: "daily-ritual", src: lifestyleCupMagazine, pos: "55% 45%", tint: "#5f86ab" },
+  { name: "Golden Hour", slug: "golden-hour", src: lifestyleSteamWindow, pos: "50% 60%", tint: "#d8893a" },
+  { name: "Midnight", slug: "midnight", src: eveningStrip, pos: "48% 60%", tint: "#8a7cc0" },
 ];
 
-function CollageStack() {
-  const wrap = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-
+function DayPanels() {
+  const [open, setOpen] = useState(1);
+  const hover = useRef(false);
   useEffect(() => {
-    const el = wrap.current, st = stage.current;
-    if (!el || !st) return;
-    const cards = st.querySelectorAll<HTMLElement>("[data-card]");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // gentle settle-in of the stack
-    const intro = gsap.from(cards, { y: 40, autoAlpha: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.2, clearProps: "opacity,visibility" });
-    if (window.innerWidth < 1024) return () => { intro.kill(); };
-    const rx = gsap.quickTo(st, "rotationX", { duration: 0.9, ease: "power3" });
-    const ry = gsap.quickTo(st, "rotationY", { duration: 0.9, ease: "power3" });
-    const host = el.closest("section") ?? el;
-    const move = (e: Event) => {
-      const p = e as PointerEvent;
-      const r = el.getBoundingClientRect();
-      const nx = (p.clientX - r.left) / r.width - 0.5;
-      const ny = (p.clientY - r.top) / r.height - 0.5;
-      ry(Math.max(-1, Math.min(1, nx)) * 14);
-      rx(Math.max(-1, Math.min(1, ny)) * -10);
-      cards.forEach((c, i) => gsap.to(c, { x: nx * (i + 1) * 6, y: ny * (i + 1) * 5, duration: 0.9, ease: "power3", overwrite: "auto" }));
-    };
-    const leave = () => {
-      rx(0); ry(0);
-      cards.forEach((c) => gsap.to(c, { x: 0, y: 0, duration: 1, ease: "power3", overwrite: "auto" }));
-    };
-    host.addEventListener("pointermove", move);
-    host.addEventListener("pointerleave", leave);
-    return () => {
-      intro.kill();
-      host.removeEventListener("pointermove", move);
-      host.removeEventListener("pointerleave", leave);
-    };
+    const id = setInterval(() => {
+      if (!hover.current) setOpen((n) => (n + 1) % DAY.length);
+    }, 1900);
+    return () => clearInterval(id);
   }, []);
-
   return (
-    <div ref={wrap} aria-hidden className="relative h-full w-full [perspective:1400px]">
-      <div ref={stage} className="relative h-full w-full [transform-style:preserve-3d]">
-        {CARDS.map((c, i) => (
-          <figure
-            key={i}
-            data-card
-            className={`absolute m-0 bg-[#F7F1E7] p-[6px] shadow-[0_24px_50px_-18px_rgba(0,0,0,.65)] ${c.cls}`}
-            style={{ zIndex: c.z, rotate: `${c.rot}deg`, transform: `translateZ(${i * 18}px)` }}
-          >
-            <img src={c.src} alt={c.alt} className="aspect-[3/4] w-full object-cover" loading="eager" />
-          </figure>
-        ))}
-      </div>
+    <div
+      className="flex h-full w-full gap-[3px] md:gap-1"
+      onPointerEnter={() => { hover.current = true; }}
+      onPointerLeave={() => { hover.current = false; }}
+    >
+      {DAY.map((d, i) => (
+        <Link
+          key={d.slug}
+          to="/collection/$slug"
+          params={{ slug: d.slug }}
+          onPointerEnter={() => setOpen(i)}
+          onFocus={() => setOpen(i)}
+          aria-label={`${d.name} coffee`}
+          className="relative h-full min-w-0 basis-0 overflow-hidden no-underline transition-[flex-grow] duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
+          style={{ flexGrow: i === open ? 2.9 : 1 }}
+        >
+          <img src={d.src} alt="" className="absolute left-1/2 top-0 h-full w-full min-w-[340px] max-w-none -translate-x-1/2 object-cover md:min-w-[430px]" style={{ objectPosition: d.pos }} />
+          <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(31,24,19,.06)_50%,rgba(31,24,19,.84)_100%)]" />
+          <span className="absolute inset-x-0 bottom-0 block p-4 max-md:hidden lg:p-5">
+            <span aria-hidden className="mb-3 block h-[3px] w-7" style={{ background: d.tint }} />
+            <span className={`block whitespace-nowrap font-serif leading-none text-[#F7F1E7] transition-[font-size] duration-700 ${i === open ? "text-[34px]" : "text-[21px]"}`}>{d.name}</span>
+          </span>
+        </Link>
+      ))}
     </div>
   );
 }
 
 function DesignedSlide() {
   return (
-    <div className="container-editorial grid h-full grid-rows-[auto_1fr] items-center gap-4 pb-14 pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-1 md:gap-10 md:pt-0">
-      <div className="order-2 space-y-5 md:order-1 md:space-y-6">
-        <p data-hero-in className="text-[11px] uppercase tracking-[0.24em]" style={{ color: GOLD }}>
-          Small-batch coffee · Everyday rituals
+    <div className="grid h-full grid-rows-[34%_minmax(0,1fr)] md:grid-rows-[46%_minmax(0,1fr)] lg:grid-cols-[minmax(0,37fr)_minmax(0,63fr)] lg:grid-rows-1">
+      <div className="order-2 flex flex-col justify-start gap-3.5 px-6 pb-14 pt-5 md:justify-center md:gap-5 md:px-12 lg:order-1 lg:pb-12 lg:pl-[max(48px,calc((100vw-1280px)/2))] lg:pr-10">
+        <p data-hero-in className="text-[12px] uppercase tracking-[0.2em]" style={{ color: GOLD }}>
+          Small-batch coffee<span className="max-md:hidden"> · Everyday rituals</span>
         </p>
-        <h1 data-hero-title className="font-serif text-[clamp(52px,7.4vw,118px)] font-light leading-[0.92] tracking-[0.005em]" style={{ color: CREAM }}>
-          la petite.elli
+        <h1 data-hero-title className="font-serif text-[clamp(44px,5.6vw,88px)] font-light leading-[0.95]" style={{ color: CREAM }}>
+          From sunrise to midnight.
         </h1>
-        <p data-hero-in className="max-w-[460px] font-serif text-xl font-light italic leading-[1.4] text-[#F7F1E7]/88 md:text-2xl">
-          A quiet ritual of coffee, art, and everyday living.
+        <p data-hero-in className="max-w-[400px] font-serif text-xl italic leading-[1.4] text-[#F7F1E7]/90 md:text-2xl">
+          la petite.elli, a quiet ritual of coffee, art, and everyday living.
         </p>
         <div data-hero-in className="flex flex-wrap gap-3 pt-1">
           <Link to="/collection" className={btnPrimary}>
@@ -155,8 +138,8 @@ function DesignedSlide() {
           </Link>
         </div>
       </div>
-      <div className="order-1 h-[150px] w-[260px] justify-self-end md:order-2 md:h-[78%] md:w-full [@media(max-height:720px)_and_(max-width:767px)]:hidden">
-        <CollageStack />
+      <div className="order-1 min-h-0 lg:order-2">
+        <DayPanels />
       </div>
     </div>
   );

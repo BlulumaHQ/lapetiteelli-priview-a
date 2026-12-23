@@ -16,6 +16,7 @@ export type HeroSlide = {
   reveal: Reveal;
   textFx: TextFx;
   canvas?: Canvas;
+  bg?: ReactNode; // custom art for a slide (photo-led designed slide). May hold the data-hero-title itself.
   // optional looping background video for a designed slide (muted, inline; poster only under reduced motion)
   video?: { src: string; poster?: string; position?: string; className?: string; overlay?: string };
   content: ReactNode; // the slide's own eyebrow / headline / copy / buttons. Headline must carry data-hero-title.
@@ -228,7 +229,7 @@ export function HeroStage({
       const photos = el.querySelectorAll("[data-photo]");
       if (photos.length) gsap.fromTo(photos, { scale: 1.08 }, { scale: 1, duration: intervalMs / 1000 + 1.5, ease: "none" });
       // text entrance
-      const title = tx.querySelector("[data-hero-title]");
+      const title = tx.querySelector("[data-hero-title]") ?? el.querySelector("[data-hero-title]");
       const rest = tx.querySelectorAll("[data-hero-in]");
       if (title) {
         const type = s.textFx === "chars" ? "chars,words" : s.textFx === "lines" ? "lines" : "words";
@@ -271,7 +272,9 @@ export function HeroStage({
     <section ref={root} aria-roledescription="carousel" aria-label="Featured" className={`relative overflow-hidden ${className}`}>
       {slides.map((s, i) => (
         <div key={i} ref={(n) => { layers.current[i] = n; }} className="absolute inset-0" style={{ opacity: i === 0 ? 1 : 0, zIndex: i === 0 ? 2 : 1 }} aria-hidden={i !== cur}>
-          {s.kind === "designed" ? (
+          {s.bg ? (
+            s.bg
+          ) : s.kind === "designed" ? (
             <DesignedBg mode={s.canvas ?? "none"} color={canvasColor} bg={designedBg} active={i === cur} video={s.video} />
           ) : (
             <>
@@ -289,7 +292,7 @@ export function HeroStage({
         ))}
       </div>
       {aside && <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">{aside}</div>}
-      <div className="absolute inset-x-0 bottom-4 z-30 mx-auto flex max-w-[1240px] items-center gap-2 px-5 md:px-10">
+      <div className="absolute inset-x-0 bottom-4 z-30 mx-auto flex max-w-[1280px] items-center gap-2 px-6 md:px-12 xl:px-0">
         {slides.map((_, i) => (
           <button key={i} type="button" aria-label={`Slide ${i + 1}`} aria-current={i === cur} onClick={() => go(i)} className="flex h-11 w-11 items-center">
             <span className="relative block h-[3px] w-full overflow-hidden" style={{ background: track }}>

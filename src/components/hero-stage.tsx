@@ -1,7 +1,7 @@
 // Hero 工廠 engine — Revolution-Slider-style hero for React + GSAP.
 // Each slide has its own text, its own text entrance and its own reveal transition.
 // Slide kinds: "designed" (generic, typographic + interactive canvas) and "photo".
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 
@@ -13,6 +13,10 @@ export type HeroSlide = {
   kind: "designed" | "photo";
   src?: string;
   alt?: string;
+  pos?: string; // photo focus (object-position) from md up
+  posM?: string; // photo focus on phones
+  stackM?: boolean | "lg"; // phones only ("lg": tablets too): photo sits above the copy instead of behind it (align the copy to the bottom)
+  sideD?: string; // lg and up: photo keeps to the right in this width (e.g. "60%") and fades into stackBg on its left edge
   reveal: Reveal;
   textFx: TextFx;
   canvas?: Canvas;
@@ -31,6 +35,7 @@ type Props = {
   accent?: string;
   aside?: ReactNode; // optional fixed layer (e.g. a form) shown over every slide on desktop
   intervalMs?: number;
+  stackBg?: string; // solid colour under the photo on stackM slides
   track?: string; // progress-bar track colour (use a dark rgba on light designed slides)
 };
 
@@ -149,7 +154,7 @@ function DesignedBg({ mode, color, bg, active, video }: { mode: Canvas; color: s
 /* ---------- photo layer, split into strips for shutter/slice reveals ---------- */
 function PhotoLayer({ slide, strips, dir }: { slide: HeroSlide; strips: number; dir: "v" | "h" }) {
   if (strips <= 1)
-    return <img data-photo src={slide.src} alt={slide.alt ?? ""} className="absolute inset-0 h-full w-full object-cover object-[65%_center]" />;
+    return <img data-photo src={slide.src} alt={slide.alt ?? ""} className="absolute inset-0 h-full w-full object-cover object-[var(--pos-m)] md:object-[var(--pos)]" />;
   return (
     <div className="absolute inset-0">
       {Array.from({ length: strips }).map((_, i) => (
@@ -167,7 +172,7 @@ function PhotoLayer({ slide, strips, dir }: { slide: HeroSlide; strips: number; 
             data-photo
             src={slide.src}
             alt={i === 0 ? (slide.alt ?? "") : ""}
-            className="absolute max-w-none object-cover object-[65%_center]"
+            className="absolute max-w-none object-cover object-[var(--pos-m)] md:object-[var(--pos)]"
             style={
               dir === "v"
                 ? { width: `${strips * 100}%`, height: "100%", left: `${-i * 100}%`, top: 0 }
@@ -182,7 +187,7 @@ function PhotoLayer({ slide, strips, dir }: { slide: HeroSlide; strips: number; 
 
 export function HeroStage({
   slides, className = "", overlay = "rgba(0,0,0,.5)", designedBg = "#111", canvasColor = "#fff",
-  accent = "#fff", aside, intervalMs = 7000, track = "rgba(255,255,255,.35)",
+  accent = "#fff", aside, intervalMs = 7000, track = "rgba(255,255,255,.35)", stackBg = "#111",
 }: Props) {
   const [cur, setCur] = useState(0);
   const root = useRef<HTMLElement>(null);
@@ -253,6 +258,25 @@ export function HeroStage({
     return () => { if (timer.current) clearTimeout(timer.current); ctx.revert(); };
   }, [cur, slides, intervalMs, go]);
 
+  // stackM slides on phones: the photo ends right where that slide's copy begins, whatever the language or text length
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const fit = () =>
+      layers.current.forEach((l, i) => {
+        const box = l?.querySelector<HTMLElement>("[data-stack]"), tx = texts.current[i];
+        if (!box || !tx) return;
+        let n = tx.querySelector<HTMLElement>("[data-hero-in],[data-hero-title]"), y = 0;
+        while (n && n !== el) { y += n.offsetTop; n = n.offsetParent as HTMLElement | null; }
+        box.style.height = window.innerWidth < Number(box.dataset.stack) ? `${Math.max(120, y - 4)}px` : "";
+      });
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [slides]);
+
   // gentle mouse parallax on the text layer (desktop only)
   useEffect(() => {
     const el = root.current, p = parallax.current;
@@ -277,10 +301,18 @@ export function HeroStage({
           ) : s.kind === "designed" ? (
             <DesignedBg mode={s.canvas ?? "none"} color={canvasColor} bg={designedBg} active={i === cur} video={s.video} />
           ) : (
-            <>
-              <PhotoLayer slide={s} strips={s.reveal === "shutters" ? 8 : s.reveal === "slices" ? 6 : 1} dir={s.reveal === "slices" ? "h" : "v"} />
-              <div className="pointer-events-none absolute inset-0" style={{ background: overlay }} />
-            </>
+            <div className="absolute inset-0" style={s.stackM || s.sideD ? { background: stackBg } : undefined}>
+              <div
+                className={`absolute inset-x-0 top-0 h-full overflow-hidden lg:left-auto lg:w-[var(--side)] ${s.stackM === "lg" ? "lg:!h-full" : "md:!h-full"}`}
+                data-stack={s.stackM ? (s.stackM === "lg" ? 1024 : 768) : undefined}
+                style={{ "--side": s.sideD ?? "100%", "--pos": s.pos ?? "65% center", "--pos-m": s.posM ?? s.pos ?? "65% center" } as CSSProperties}
+              >
+                <PhotoLayer slide={s} strips={s.reveal === "shutters" ? 8 : s.reveal === "slices" ? 6 : 1} dir={s.reveal === "slices" ? "h" : "v"} />
+                <div className={`pointer-events-none absolute inset-0 ${s.stackM === "lg" ? "max-lg:hidden" : s.stackM ? "max-md:hidden" : ""} ${s.sideD ? "lg:hidden" : ""}`} style={{ background: overlay }} />
+                {s.stackM && <div className={`pointer-events-none absolute inset-0 ${s.stackM === "lg" ? "lg:hidden" : "md:hidden"}`} style={{ background: `linear-gradient(180deg, transparent 78%, ${stackBg} 100%)` }} />}
+                {s.sideD && <div className="pointer-events-none absolute inset-0 max-lg:hidden" style={{ background: `linear-gradient(90deg, ${stackBg} 0%, transparent 42%)` }} />}
+              </div>
+            </div>
           )}
         </div>
       ))}

@@ -187,6 +187,8 @@ const SLIDES: HeroSlide[] = [
   {
     kind: "photo",
     src: dailyStrip,
+    sideD: "55%", // 1024px photo: keep it near its real size on large screens
+    pos: "50% 55%",
     alt: "A cup of coffee beside an open notebook on a wooden desk",
     reveal: "diagonal",
     textFx: "words",
@@ -224,6 +226,7 @@ export function HomeHero() {
       overlay="linear-gradient(90deg, rgba(28,20,15,.78) 0%, rgba(28,20,15,.52) 48%, rgba(28,20,15,.22) 100%)"
       designedBg="radial-gradient(120% 100% at 78% 45%, #4a372b 0%, #2f241d 52%, #1f1813 100%)"
       accent={GOLD}
+      stackBg="#2a211b"
       intervalMs={7000}
     />
   );
